@@ -560,31 +560,31 @@ fig_fe_group_binned <- ggplot() +
 
 # FE clustered (feols) — linear
 coef_FE_c_group <- map_dfr(diag_groups, function(dg) {
-  tidy(models_FE_c_group[[dg]]) %>%
+  tidy(models_FE_c_group[[dg]], conf.int = TRUE)) %>%
     mutate(DG_GROUP = dg, model = "FE (linear)")
 })
 
 # FE clustered (feols) — log
 coef_FE_c_log_group <- map_dfr(diag_groups, function(dg) {
-  tidy(models_FE_c_log_group[[dg]]) %>%
+  tidy(models_FE_c_log_group[[dg]], conf.int = TRUE)) %>%
     mutate(DG_GROUP = dg, model = "FE (log)")
 })
 
 # FE clustered (feols) — quadratic
 coef_FE_c_quad_group <- map_dfr(diag_groups, function(dg) {
-  tidy(models_FE_c_quad_group[[dg]]) %>%
+  tidy(models_FE_c_quad_group[[dg]], conf.int = TRUE)) %>%
     mutate(DG_GROUP = dg, model = "FE (quadratic)")
 })
 
 # OLS log
 coef_log_group <- map_dfr(diag_groups, function(dg) {
-  tidy(models_log_group[[dg]]) %>%
+  tidy(models_log_group[[dg]], conf.int = TRUE)) %>%
     mutate(DG_GROUP = dg, model = "OLS (log)")
 })
 
 # OLS quadratic
 coef_quad_group <- map_dfr(diag_groups, function(dg) {
-  tidy(models_quad_group[[dg]]) %>%
+  tidy(models_quad_group[[dg]], conf.int = TRUE)) %>%
     mutate(DG_GROUP = dg, model = "OLS (quadratic)")
 })
 
@@ -592,19 +592,19 @@ coef_quad_group <- map_dfr(diag_groups, function(dg) {
 # TIDY OVERALL MODELS
 # =========================================================================
 
-coef_FE_c_all <- tidy(model_FE_c_all) %>%
+coef_FE_c_all <- tidy(model_FE_c_all, conf.int = TRUE)) %>%
   mutate(DG_GROUP = "All", model = "FE (linear)")
 
-coef_FE_c_log_all <- tidy(model_FE_c_log_all) %>%
+coef_FE_c_log_all <- tidy(model_FE_c_log_all, conf.int = TRUE)) %>%
   mutate(DG_GROUP = "All", model = "FE (log)")
 
-coef_FE_c_quad_all <- tidy(model_FE_c_quad_all) %>%
+coef_FE_c_quad_all <- tidy(model_FE_c_quad_all, conf.int = TRUE)) %>%
   mutate(DG_GROUP = "All", model = "FE (quadratic)")
 
-coef_log_all <- tidy(model_log_all) %>%
+coef_log_all <- tidy(model_log_all, conf.int = TRUE)) %>%
   mutate(DG_GROUP = "All", model = "OLS (log)")
 
-coef_quad_all <- tidy(model_quad_all) %>%
+coef_quad_all <- tidy(model_quad_all, conf.int = TRUE)) %>%
   mutate(DG_GROUP = "All", model = "OLS (quadratic)")
 
 # =========================================================================
@@ -617,7 +617,8 @@ all_results <- bind_rows(
   coef_FE_c_all,        coef_log_all,        coef_quad_all,
   coef_FE_c_log_all,    coef_FE_c_quad_all
 ) %>%
-  select(DG_GROUP, model, term, estimate, std.error, statistic, p.value) %>%
+    select(DG_GROUP, model, term, estimate, std.error, conf.low, conf.high,
+         statistic, p.value) %>%
   arrange(DG_GROUP, model, term)
 
 # =========================================================================
