@@ -1,5 +1,4 @@
 ###Describing patients and visits characteristics
-###Update Feb 2026
 ###Outcomes to be included as variables to the master table of digital clinic users:
 ###1. age
 ###2. gender
@@ -19,20 +18,20 @@ library(tidyr)
 
 source("scripts/00_paths.R")
 
-digivisits_same_or_next_day <- fread(f_digivisits_samenext)
-digipop_new <- fread(f_digipop_samenext)
+digivisits_sameday <- fread(f_digivisits_sameday)
+digipop_new <- fread(f_digipop_sameday)
 digivisits_dgs <- fread(f_digivisits_dgs)
 fkayntidigi <- fread(f_fkayntidigi)
 
-setDT(digivisits_same_or_next_day)   
+setDT(digivisits_sameday)   
 setDT(digipop_new)
 setDT(digivisits_dgs)
 setDT(fkayntidigi)
 
 
-length(unique(digivisits_same_or_next_day$HENKILOTUNNUS_TUNNISTE)) ## 
-length(unique(digivisits_same_or_next_day$KASITTELIJA_TUNNISTE)) ##
-length(unique(digivisits_same_or_next_day$KESKUSTELU_TUNNISTE)) ##
+length(unique(digivisits_sameday$HENKILOTUNNUS_TUNNISTE)) ## 
+length(unique(digivisits_sameday$KASITTELIJA_TUNNISTE)) ##
+length(unique(digivisits_sameday$KESKUSTELU_TUNNISTE)) ##
 
 ###Taking lifecare data and filter
 
