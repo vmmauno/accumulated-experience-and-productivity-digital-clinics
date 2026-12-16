@@ -1,7 +1,3 @@
-################################################################################
-#######                 ammattilaiset_kaynnit_per_pv.R               #######
-#######                        V. Mauno 10/2026                      #######
-###############################################################################
 
 # Install libraries
 # Content: ANALYZE HOW THE NUMBER OF DIGITAL CLINIC CONTACTS PER HOUR OF 
