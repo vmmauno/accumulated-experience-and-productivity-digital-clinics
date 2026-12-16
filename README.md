@@ -27,6 +27,7 @@ Main models:
 | `02_professional_activity_per_day_hour.R` | Chats per professional per working day, working-day length, active chats by hour of day and experience category |
 | `03_chat_length_by_experience_dg_group.R` | Descriptive chat length by experience category and diagnostic group (cells with fewer than 3 chats suppressed) |
 | `04_experience_chat_length_models.R` | OLS and professional fixed-effects models of chat length on accumulated experience, for all chats and by symptom group; figures, AIC/BIC, singleton counts, Wald tests |
+| `05_response_times.R` | Average message response times of patients and nurses by category |
 
 Run the scripts from the repository root.
 
@@ -45,7 +46,7 @@ to `scripts/00_paths.R` and set the paths.
 
 | Variable in `00_paths.R` | Content | Used in |
 |---|---|---|
-| `f_digivisits_sameday` | Chat events, study population | 02, 03, 04 |
+| `f_digivisits_sameday` | Chat events, study population | 02, 03, 04, 05 |
 | `f_digipop_sameday` | Patients, study population | 02 |
 | `f_digivisits_dgs` | Chats with diagnoses | 01 |
 | `f_digivisits_samenext` | Chat events, same and next day | 01 |
