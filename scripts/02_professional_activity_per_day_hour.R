@@ -66,8 +66,18 @@ visits <- visits[,
                  by = .(professional, work_date)
 ]
 
+# One row per nurse-day, so each working day counts once (not once per chat)
+nurse_days <- visits[, .(
+  discussions_per_day = first(discussions_per_day),
+  day_length          = first(day_length),
+  exp_cat             = if (all(is.na(exp))) first(exp_cat) else exp_cat[which.max(exp)]
+), by = .(professional, work_date)]
+
+# Check: exactly one row per nurse-day
+stopifnot(nurse_days[, .N, by = .(professional, work_date)][, all(N == 1)])
+
 # Summary table 1: discussions per day and day length
-summary_table_1 <- visits[, .(
+summary_table_1 <- nurse_days[, .(
   avg_discussions_per_day = mean(discussions_per_day, na.rm = TRUE),
   median_discussions_per_day = median(discussions_per_day, na.rm = TRUE),
   min_discussions_per_day = min(discussions_per_day, na.rm = TRUE),
@@ -78,11 +88,12 @@ summary_table_1 <- visits[, .(
   min_day_length = min(day_length, na.rm = TRUE),
   max_day_length = max(day_length, na.rm = TRUE),
   SD_avg_day_length = sd(day_length, na.rm = TRUE),
-  total_discussions = .N
+  n_nurse_days      = .N,
+  total_discussions = sum(discussions_per_day)
 )]
 
 # Summary table 1_1: discussions per day and day length, by experience
-summary_table_1_1 <- visits[, .(
+summary_table_1_1 <- nurse_days[, .(
   avg_discussions_per_day = mean(discussions_per_day, na.rm = TRUE),
   median_discussions_per_day = median(discussions_per_day, na.rm = TRUE),
   min_discussions_per_day = min(discussions_per_day, na.rm = TRUE),
@@ -93,7 +104,8 @@ summary_table_1_1 <- visits[, .(
   min_day_length = min(day_length, na.rm = TRUE),
   max_day_length = max(day_length, na.rm = TRUE),
   SD_avg_day_length = sd(day_length, na.rm = TRUE),
-  total_discussions = .N
+  n_nurse_days      = .N,
+  total_discussions = sum(discussions_per_day)
 ), by = .(exp_cat)]
 
 # Add a label to the overall summary so it has the same structure
@@ -122,19 +134,13 @@ dt_hours <- dt[
   , .(active_hour = seq(from = start_hour[1],
                         to   = end_hour[1],
                         by   = "1 hour"),
-      exp_cat, total_exp_cat),
+      exp, exp_cat, total_exp_cat),
   by = .(KESKUSTELU_TUNNISTE, professional)]
 
-# Weekday index 1-6
+# Weekday (0 = Sunday, 1 = Monday, ..., 6 = Saturday)
 dt_hours[, wday        := as.POSIXlt(active_hour)$wday]
 dt_hours[, hour_of_day := as.integer(format(active_hour, "%H"))]
 dt_hours[, day         := as.Date(active_hour)]
-
-# Full set of hours × exp_cat combinations
-all_hours <- CJ(
-  hour_of_day = 0:23,
-  exp_cat     = unique(dt_hours$exp_cat)
-)
 
 dt_hours[, weekday := fifelse(wday == 1, "Monday",
                               fifelse(wday == 2, "Tuesday",
@@ -143,15 +149,24 @@ dt_hours[, weekday := fifelse(wday == 1, "Monday",
                                                       fifelse(wday == 5, "Friday",
                                                               fifelse(wday == 6, "Saturday", "Sunday"))))))]
 
-hourly_counts <- dt_hours[,
-                          .(n_active_discussions = uniqueN(KESKUSTELU_TUNNISTE), weekday),
-                          by = .(hour_of_day, day, exp_cat)
-]
+# One row per nurse x day x hour: number of chats active for that nurse in that hour
+hourly_counts <- dt_hours[, .(
+  n_active_discussions = uniqueN(KESKUSTELU_TUNNISTE),
+  exp_cat = if (all(is.na(exp))) first(exp_cat) else exp_cat[which.max(exp)],
+  weekday = first(weekday)
+), by = .(professional, day, hour_of_day)]
 
-hourly_counts <- hourly_counts[all_hours,
-                               on = c("hour_of_day", "exp_cat")
-][is.na(n_active_discussions), n_active_discussions := 0]
+# Check: exactly one row per nurse-hour
+stopifnot(hourly_counts[, .N, by = .(professional, day, hour_of_day)][, all(N == 1)])
 
+span <- hourly_counts[, .(hour_of_day = seq(min(hour_of_day), max(hour_of_day))),
+                      by = .(professional, day)]
+hourly_counts_filled <- hourly_counts[span, on = .(professional, day, hour_of_day)]
+hourly_counts_filled[is.na(n_active_discussions), n_active_discussions := 0L]
+# carry the last known exp_cat and weekday forward within the nurse-day
+hourly_counts_filled[, exp_cat := exp_cat[cummax(seq_len(.N) * !is.na(exp_cat))],
+                     by = .(professional, day)]
+hourly_counts_filled[, weekday := first(na.omit(weekday)), by = .(professional, day)]
 
 # Average active discussions by hour
 avg_by_hour <- hourly_counts[, .(
